@@ -2,10 +2,27 @@ import csv
 from typing import Dict, Tuple, List, Optional
 
 
+HOUSE_COLORS = {
+    "Gryffindor" : "#d62728",  # Red
+    "Hufflepuff" : "#f1c40f",  # Yellow
+    "Ravenclaw"  : "#1f77b4",  # Blue
+    "Slytherin"  : "#2ca02c",  # Green
+}
+
 # To Do after stats
 SELECTED_SUBJECTS : List[str] = [
-    # "Astronomy",
-    # "Herbology",
+    "Astronomy",
+    "Herbology",
+    "Divination",
+    "Muggle Studies",
+    "Ancient Runes",
+    "History of Magic",
+    "Transfiguration",
+    "Potions",
+    "Charms",
+    "Flying",
+    # No Arithmancy and Care of Magical Creatures, exclude by histogram because they have homogenous result between house
+    # No Defense Against the Dark Arts, we keep Astronomy, we can see in scatter_plot than Defence and Astronomy has the same result/value, we keep only one for faster and cleaner training
 ]
 
 def load_csv(filepath : str) -> Tuple[List[str], List[Dict[str, str]]] : 

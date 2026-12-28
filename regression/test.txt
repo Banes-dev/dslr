@@ -1,0 +1,158 @@
+Index,
+Hogwarts House
+,First Name
+,Last Name,
+Birthday
+Best Hand
+,Arithmancy,Astronomy,Herbology,Defense Against the Dark Arts,Divination,Muggle Studies,Ancient Runes,History of Magic,Transfiguration,Potions,Care of Magical Creatures,Charms,Flying
+0,Ravenclaw,Tamara,Hsu,2000-03-30,Left,58384.0,-487.88608595139016,5.727180298550763,4.8788608595139005,4.7219999999999995,272.0358314131986,532.4842261151226,5.231058287281048,1039.7882807428462,3.7903690663529614,0.7159391270136213,-232.79405,-26.89
+
+
+Oui, c'est parfaitement normal ! Les notes négatives sont même attendues après une **standardisation Z-score**. Ce n'est pas une erreur dans ton calcul.
+
+## **1. Pourquoi as-tu des notes négatives ?**
+
+La standardisation consiste à exprimer chaque note par rapport à la moyenne et à l'écart-type de sa matière.
+
+\\(z = \frac{x - \mu}{\sigma}\\)
+
+\\(z=\frac{(\text{1,2})-(\text{0})}{\text{1}}=\text{1,2}\\)
+
+\\(\Phi(z)\approx \text{88,5}\~\text{\\%}\\)
+
+\\(x\\)
+
+\\(\mu\\)
+
+\\(\sigma\\)
+
+μxΦ(z)
+
+Donner votre avis
+
+Prenons un exemple :
+
+- Moyenne d'une matière : 12
+- Écart-type : 2
+- Note d'un élève : 10
+
+On obtient :
+
+\\[ z = \frac{10-12}{2} = -1 \\]
+
+Cela signifie que l'élève a obtenu une note située à un écart-type sous la moyenne.
+
+| Résultat | Signification                     |
+| -------- | --------------------------------- |
+| -2       | Deux écarts-types sous la moyenne |
+| -1       | Un écart-type sous la moyenne     |
+| 0        | Exactement à la moyenne           |
+| 1        | Un écart-type au-dessus           |
+| 2        | Deux écarts-types au-dessus       |
+
+**Il ne faut donc surtout pas supprimer les valeurs négatives ni les remplacer par zéro.** Elles sont importantes pour ta régression logistique.
+
+## **2. Quelle est la prochaine étape ?**
+
+Maintenant que tes notes sont standardisées, tu peux commencer à préparer les données pour entraîner ta régression logistique.
+
+Tu as normalement deux tableaux :
+
+- `X` : tes notes standardisées (les caractéristiques des élèves).
+- `y` : les maisons auxquelles appartiennent les élèves.
+
+La prochaine étape consiste à transformer les maisons en valeurs binaires : c'est le principe du **One-vs-Rest** (un modèle par maison).
+
+### **Étape 1 : transformer les maisons en 0 et 1**
+
+Pour chaque maison, tu vas créer un tableau :
+
+- `1` si l'élève appartient à cette maison.
+- `0` dans le cas contraire.
+
+Par exemple :
+
+```python
+houses = np.array([
+    "Gryffindor",
+    "Slytherin",
+    "Hufflepuff",
+    "Gryffindor"
+])
+```
+
+Tu peux obtenir les quatre tableaux ainsi :
+
+```python
+y_g = (houses == "Gryffindor").astype(int)
+y_s = (houses == "Slytherin").astype(int)
+y_h = (houses == "Hufflepuff").astype(int)
+y_r = (houses == "Ravenclaw").astype(int)
+```
+
+Résultat :
+
+```python
+y_g = [1, 0, 0, 1]
+y_s = [0, 1, 0, 0]
+y_h = [0, 0, 1, 0]
+y_r = [0, 0, 0, 0]
+```
+
+Tu as maintenant quatre problèmes de classification binaire à résoudre.
+
+### **Étape 2 : ajouter le biais**
+
+Avant de commencer l'entraînement, il faut ajouter une colonne de `1` à ton tableau `X`.
+
+Pourquoi ? Parce que ton modèle doit apprendre un paramètre supplémentaire appelé biais (\\(\theta_0\\)).
+
+Tu peux le faire avec NumPy :
+
+```python
+X = np.column_stack((np.ones(X.shape[0]), X))
+```
+
+Ton tableau passe donc de 13 colonnes à 14 colonnes.
+
+### **Étape 3 : préparer la fonction sigmoïde**
+
+La fonction sigmoïde est au cœur de la régression logistique. Elle transforme une valeur en un résultat compris entre 0 et 1.
+
+```python
+def ft_sigmoid(z):
+    return 1 / (1 + np.exp(-z))
+```
+
+Elle permettra ensuite d'estimer la probabilité qu'un élève appartienne à une maison.
+
+## **3. Le déroulement de la suite**
+
+Voici les étapes restantes de ton projet :
+
+1. **Préparation des données**
+
+   Terminé
+
+   Extraction, remplacement des NaN et standardisation.
+2. **Préparation des maisons**
+
+   À faire maintenant
+
+   Création des quatre tableaux binaires.
+3. **Fonction sigmoïde et coût**
+
+   Calculer les probabilités et mesurer les erreurs du modèle.
+4. **Descente de gradient**
+
+   Ajuster progressivement les poids du modèle.
+5. **Entraînement des quatre modèles**
+
+   Un modèle pour chaque maison.
+6. **Prédiction**
+
+   Comparer les quatre probabilités pour attribuer une maison à chaque élève.
+
+**Mon conseil :** commence par créer tes quatre tableaux binaires et vérifie que leurs dimensions correspondent bien à celles de `X`.
+
+Ensuite, on pourra construire ensemble la fonction de coût et comprendre exactement comment la descente de gradient apprend à reconnaître les maisons.

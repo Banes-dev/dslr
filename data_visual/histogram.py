@@ -1,8 +1,8 @@
 import sys
 from typing import Dict, List
 import matplotlib.pyplot as plt
-from Utils import utils
-from Utils import colors
+from utils import utils
+from utils import colors
 
 
 def group_scores_by_house(rows : List[Dict[str, str]], courses : List[str]) -> Dict[str, Dict[str, List[float]]] :

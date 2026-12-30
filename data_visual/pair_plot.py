@@ -1,8 +1,8 @@
 import sys
 from typing import Dict, List, Optional
 import matplotlib.pyplot as plt
-from Utils import utils
-from Utils import colors
+from utils import utils
+from utils import colors
 
 
 def shorten_label(name : str, max_len : int = 12) -> str :

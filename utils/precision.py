@@ -1,7 +1,7 @@
 import sys
 from typing import Dict
-from Utils import utils
-from Utils import colors
+from utils import utils
+from utils import colors
 
 
 def get_house_column(row : Dict[str, str]) -> str :
@@ -87,7 +87,7 @@ def main() -> None :
     if len(sys.argv) != 3 :
         print(
             f"{colors.Red}{colors.Deny} Error wrong args \n"
-            f"{colors.Yellow}Try : python3 -m Utils.precision <dataset_truth.csv> <houses.csv>{colors.Reset}",
+            f"{colors.Yellow}Try : python3 -m utils.precision <dataset_truth.csv> <houses.csv>{colors.Reset}",
             file=sys.stderr,
         )
         sys.exit(1)

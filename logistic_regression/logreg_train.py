@@ -1,105 +1,111 @@
 import sys
-import csv
+from typing import Dict, List, Tuple
 import numpy as np
-import argparse
+from utils import utils
+from utils import colors
 
 
-def ft_load_csv(path: str) ->list:
-    try:
-        with open(path, newline='', encoding='utf-8') as file:
-            myFile = list(csv.reader(file))
-            return myFile
-    except FileNotFoundError:
-        print("FileNotFoundError: the path is bad")
+def load_dataset(filepath : str) -> Tuple[List[str], List[Dict[str, str]]] :
+    try :
+        return utils.load_csv(filepath)
+    except FileNotFoundError :
+        print(
+            f"{colors.Red}{colors.Deny} Error : file {colors.Cyan}'{filepath}'{colors.Red} not found{colors.Reset}",
+            file=sys.stderr,
+        )
         sys.exit(1)
-    except PermissionError:
-        print("PermissionError")
+    except PermissionError :
+        print(
+            f"{colors.Red}{colors.Deny} Error : permission denied for {colors.Cyan}'{filepath}'{colors.Reset}",
+            file=sys.stderr,
+        )
         sys.exit(1)
-    except Exception as e:
-        print(f"unexpcted open csv error: {e}")
+    except Exception as err :
+        print(
+            f"{colors.Red}{colors.Deny} Error : unexpected CSV error -> {err}{colors.Reset}",
+            file=sys.stderr,
+        )
         sys.exit(1)
 
-def ft_filtre_nombre(notes: list) ->list:
-    result = []
-    for u in notes:
-        if (u == "" or u == " "):
-            result.append(np.nan)
-        else:
-            result.append(float(u))
+def csv_traitement(headers : List[str], rows : List[Dict[str, str]]) -> Tuple[List[List[float]], np.ndarray] :
+    """
+    Extrait les notes des matières définies dans utils.SELECTED_SUBJECTS
+    ainsi que la colonne 'Hogwarts House'.
+    """
+    missing_cols = [col for col in utils.SELECTED_SUBJECTS if col not in headers]
+    if missing_cols :
+        print(
+            f"{colors.Red}{colors.Deny} Error : missing selected subject column(s) : {missing_cols}{colors.Reset}",
+            file=sys.stderr,
+        )
+        sys.exit(1)
 
-    return result
+    tab_string : List[str] = []
+    array_notes_eleve : List[List[float]] = []
 
-# extraction des donnee du csv vers un tableau de note et un de maison
-def csvTraitement(csvFile: list) -> tuple[np.ndarray, np.ndarray]:
-    tab_string = []
-    array_notes_eleve = []
-    i = 1
-    for ligne in csvFile:
-        if (i > 1):
-            tab_string.append(ligne[1])
-            notes = [ligne[6], ligne[7], ligne[8], ligne[9], ligne[10], ligne[11], ligne[12], ligne[13], ligne[14], ligne[15], ligne[16], ligne[17], ligne[18]]
-            notes_prores = ft_filtre_nombre(notes)
-            array_notes_eleve.append(notes_prores)
-        else:
-            i += 1
-    arr = np.array(tab_string)
-    return array_notes_eleve, arr
+    for row in rows :
+        tab_string.append(row.get("Hogwarts House", "").strip())
+        notes : List[float] = []
+        for subject in utils.SELECTED_SUBJECTS :
+            parsed = utils.try_parse_float(row.get(subject))
+            notes.append(parsed if parsed is not None else np.nan)
+        array_notes_eleve.append(notes)
 
-def ft_MinMaxMoyenne(notes: np.array) -> tuple[np.array, np.array, np.array]:
-    my_max = [float(notes[0][0]), float(notes[0][1]), float(notes[0][2]), float(notes[0][3]), float(notes[0][4]), float(notes[0][5]), 
-    float(notes[0][6]), float(notes[0][7]), float(notes[0][8]), float(notes[0][9]), float(notes[0][10]), float(notes[0][11]), float(notes[0][12])]
-    my_min = my_max.copy()
-    moyenne = [0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0]
-    length = [0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0]
-    for i in notes:
-        count = 0
-        for n in i:
-            if not np.isnan(n):
-                note = float(n)
-                if note > my_max[count]:
+    if not array_notes_eleve :
+        print(
+            f"{colors.Red}{colors.Deny} Error : dataset is empty{colors.Reset}",
+            file=sys.stderr,
+        )
+        sys.exit(1)
+
+    return array_notes_eleve, np.array(tab_string)
+
+def ft_MinMaxMoyenne(notes : np.ndarray) -> Tuple[List[float], List[float], List[float]] :
+    n_features = len(notes[0])
+    my_max = [float("-inf")] * n_features
+    my_min = [float("inf")] * n_features
+    moyenne = [0.0] * n_features
+    length = [0] * n_features
+
+    for row in notes :
+        for count, val in enumerate(row) :
+            if not np.isnan(val) :
+                note = float(val)
+                if note > my_max[count] :
                     my_max[count] = note
-                elif note < my_min[count]:
+                if note < my_min[count] :
                     my_min[count] = note
                 moyenne[count] += note
                 length[count] += 1
-            count += 1
 
-    count = 0
-    moyenne2 = moyenne.copy()
-    for n in moyenne2:
-        moyenne[count] = n / length[count]
-        count += 1
+    for count in range(n_features) :
+        if length[count] > 0 :
+            moyenne[count] = moyenne[count] / length[count]
+        else :
+            moyenne[count] = 0.0
 
     return my_min, my_max, moyenne
 
 # ajoute la valeur moyenne pour remplacer nan
-def ft_x_addNan_to_noteMoyenne(notes: np.array, moyenne: np.array):
-    length = 0
-    for i in notes:
-        count = 0
-        for n in i:
-            if np.isnan(n):
+def ft_x_addNan_to_noteMoyenne(notes : np.ndarray, moyenne : List[float]) -> None :
+    for length in range(len(notes)) :
+        for count in range(len(notes[length])) :
+            if np.isnan(notes[length][count]) :
                 notes[length][count] = moyenne[count]
-            count += 1
-        length += 1
 
-def ft_ecartType(moyenne: np.array, notes: np.array) -> np.array:
-    ecartType = [0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0]
-    temp = 0
-    length = 0
-    for i in notes:
-        count = 0
-        for n in i:
-            ecartType[count] += (n - moyenne[count]) ** 2
-            count += 1
-        length += 1
+def ft_ecartType(moyenne : List[float], notes : np.ndarray) -> List[float] :
+    n_features = len(notes[0])
+    ecartType = [0.0] * n_features
+    length = len(notes)
 
-    count = 0
-    for nb in ecartType:
-        variance = nb * (1 / length)
-        ecartType[count] = np.sqrt(variance)
-        count += 1
-    
+    for row in notes :
+        for count, val in enumerate(row) :
+            ecartType[count] += (val - moyenne[count]) ** 2
+
+    for count in range(n_features) :
+        variance = ecartType[count] * (1 / length)
+        ecartType[count] = float(np.sqrt(variance))
+
     return ecartType
 
 # utiliser pluto la standardisation
@@ -281,57 +287,60 @@ def ft_train(houses: dict, X: np.array, moyenne: np.array, ecartType: float, ite
     poids["Slytherin"] = poid.copy()
     poids["Hufflepuff"] = poid.copy()
 
-    for maison in houses:
-
-        print("entrainement : ", maison)
-        for i in range(iterations):
-            
+    for maison in houses :
+        print(f"{colors.Bold}{colors.Cyan}Training : {maison}{colors.Reset}")
+        for i in range(iterations) :
             predictions = predict_maison(X, poids[maison])
             cout = ft_calcul_cout(houses[maison], predictions)
             gradients = ft_calcul_gradients(X, houses[maison], predictions)
             poids[maison] = ft_update_poids(poids[maison], gradients, learning_rate)
 
-            if i % 100 == 0:
-                print("iteration : ", i, "Cout : ", cout)
+            if i % 100 == 0 :
+                print(f"  {colors.Dim}iteration : {i:>4} | cost : {cout:.6f}{colors.Reset}")
 
     return poids
 
-def ft_write_in_txt(poids: dict, moyenne: np.array, ecartType: np.array):
-
-    try:
-        with open("weight.txt", "w", encoding="utf-8") as file:
-            for house in poids:
+def ft_write_in_txt(poids : dict, moyenne : List[float], ecartType : List[float], output_path : str = "logistic_regression/weight.txt") -> None :
+    try :
+        with open(output_path, "w", encoding="utf-8") as file :
+            for house in poids :
                 file.write(house)
-                for i in poids[house]:
-                    file.write(",")
-                    file.write(str(i))
+                for val in poids[house] :
+                    file.write(f",{val}")
                 file.write("\n")
             file.write("moyenne")
-            for moy in moyenne:
-                file.write(",")
-                file.write(str(moy))
+            for moy in moyenne :
+                file.write(f",{moy}")
             file.write("\n")
             file.write("ecartType")
-            for ecart in ecartType:
-                file.write(",")
-                file.write(str(ecart))
+            for ecart in ecartType :
+                file.write(f",{ecart}")
             file.write("\n")
-    except:
-        print("weight file : EROOR")
+        print(f"{colors.Green}{colors.Valid} Weights saved to {colors.Cyan}'{output_path}'{colors.Reset}")
+    except OSError as err :
+        print(
+            f"{colors.Red}{colors.Deny} Error : cannot write weights to {colors.Cyan}'{output_path}'{colors.Red} -> {err}{colors.Reset}",
+            file=sys.stderr,
+        )
+        sys.exit(1)
 
+def main() -> int :
+    filepath = sys.argv[1] if len(sys.argv) == 2 else "datasets/dataset_train.csv"
+    if len(sys.argv) > 2 :
+        print(
+            f"{colors.Red}{colors.Deny} Error : wrong args\n"
+            f"{colors.Yellow}Try : python3 -m logistic_regression.logreg_train <dataset_train.csv>{colors.Reset}",
+            file=sys.stderr,
+        )
+        return 1
 
-def main():
-#    parser = argparse.ArgumentParser()
-#    parser.add_argument("csv", help="this programme need a csv file")
-#    args = parser.parse_args()
-
-#    csvFile = ft_load_csv(args.csv)
-    csvFile = ft_load_csv("dataset_train2.csv")
-    houses, X, moyenne, ecartType = ft_suite(csvTraitement(csvFile), 0, 0)
+    headers, rows = load_dataset(filepath)
+    print(f"{colors.Green}{colors.Valid} Loaded {len(rows)} rows using {len(utils.SELECTED_SUBJECTS)} selected subjects from utils/utils.py{colors.Reset}")
+    houses, X, moyenne, ecartType = ft_suite(csv_traitement(headers, rows), 0, 0)
     X_standardise = ft_X_standardisation(X, moyenne, ecartType)
     poids = ft_train(houses, X_standardise, moyenne, ecartType)
     ft_write_in_txt(poids, moyenne, ecartType)
-    return (0)
+    return 0
 
 if __name__ == '__main__':
     sys.exit(main())

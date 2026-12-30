@@ -1,8 +1,8 @@
 import sys
 from typing import Dict, List
 import shutil
-from Utils import utils
-from Utils import colors
+from utils import utils
+from utils import colors
 
 
 def my_count(values : List[float]) -> float :
@@ -173,7 +173,7 @@ def main() -> None :
     if len(sys.argv) != 2 :
         print(
             f"{colors.Red}{colors.Deny} Error wrong args \n"
-            f"{colors.Yellow}Try : python3 -m Data_Visualization.describe <dataset.csv>{colors.Reset}",
+            f"{colors.Yellow}Try : python3 -m data_visual.describe <dataset.csv>{colors.Reset}",
             file=sys.stderr,
         )
         sys.exit(1)

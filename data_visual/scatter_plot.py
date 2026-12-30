@@ -1,8 +1,8 @@
 import sys
 from typing import Dict, List, Tuple
 import matplotlib.pyplot as plt
-from Utils import utils
-from Utils import colors
+from utils import utils
+from utils import colors
 
 
 def extract_paired_scores(rows : List[Dict[str, str]], feature_x : str, feature_y : str) -> Dict[str, Tuple[List[float], List[float]]] :

@@ -29,14 +29,40 @@ def ft_filtre_nombre(notes: list) ->list:
 
     return result
 
+def ft_find_matiere(csvFile: list) -> list:
+    matiere = [
+        "Astronomy",
+        "Herbology",
+        "Divination",
+        "Muggle Studies",
+        "Ancient Runes",
+        "History of Magic",
+        "Transfiguration",
+        "Potions",
+        "Charms",
+        "Flying",
+    ]
+    end = []
+    i = 0
+    for mat in csvFile[0]:
+        for result in matiere:
+            if (result == mat):
+                end.append(i)
+                break
+        i += 1
+    print(end)
+    return end
+
 def csvTraitement(csvFile: list) -> tuple[np.ndarray, np.ndarray]:
+
     tab_string = []
     array_notes_eleve = []
     i = 1
+    matiere = ft_find_matiere(csvFile)
     for ligne in csvFile:
         if (i > 1):
             tab_string.append(ligne[1])
-            notes = [ligne[6], ligne[7], ligne[8], ligne[9], ligne[10], ligne[11], ligne[12], ligne[13], ligne[14], ligne[15], ligne[16], ligne[17], ligne[18]]
+            notes = [ligne[7], ligne[8], ligne[10], ligne[11], ligne[12], ligne[13], ligne[14], ligne[15], ligne[17], ligne[18]]
             notes_prores = ft_filtre_nombre(notes)
             array_notes_eleve.append(notes_prores)
         else:
@@ -46,10 +72,10 @@ def csvTraitement(csvFile: list) -> tuple[np.ndarray, np.ndarray]:
 
 def ft_MinMaxMoyenne(notes: np.array) -> tuple[np.array, np.array, np.array]:
     my_max = [float(notes[0][0]), float(notes[0][1]), float(notes[0][2]), float(notes[0][3]), float(notes[0][4]), float(notes[0][5]), 
-    float(notes[0][6]), float(notes[0][7]), float(notes[0][8]), float(notes[0][9]), float(notes[0][10]), float(notes[0][11]), float(notes[0][12])]
+    float(notes[0][6]), float(notes[0][7]), float(notes[0][8]), float(notes[0][9])]
     my_min = my_max.copy()
-    moyenne = [0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0]
-    length = [0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0]
+    moyenne = [0, 0, 0, 0, 0, 0, 0, 0, 0, 0]
+    length = [0, 0, 0, 0, 0, 0, 0, 0, 0, 0]
     for i in notes:
         count = 0
         for n in i:
@@ -82,7 +108,7 @@ def ft_x_addNan_to_noteMoyenne(notes: np.array, moyenne: np.array):
         length += 1
 
 def ft_ecartType(moyenne: np.array, notes: np.array) -> np.array:
-    ecartType = [0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0]
+    ecartType = [0,] * len(notes[0])
     temp = 0
     length = 0
     for i in notes:
@@ -288,12 +314,12 @@ Stochastic Gradient Descent
 on fait les calculs de probabiltes, de poids, de gradient, un eleve a la fois
 """
 def main():
-    parser = argparse.ArgumentParser()
-    parser.add_argument("csv", help="this programme need a csv file")
-    args = parser.parse_args()
+#    parser = argparse.ArgumentParser()
+#    parser.add_argument("csv", help="this programme need a csv file")
+#    args = parser.parse_args()
 
-    csvFile = ft_load_csv(args.csv)
-#    csvFile = ft_load_csv("dataset_train2.csv")
+#    csvFile = ft_load_csv(args.csv)
+    csvFile = ft_load_csv("dataset_train2.csv")
     houses, X, moyenne, ecartType = ft_suite(csvTraitement(csvFile), 0, 0)
     X_standardise = ft_X_standardisation(X, moyenne, ecartType)
     poids = ft_train(houses, X_standardise, moyenne, ecartType)

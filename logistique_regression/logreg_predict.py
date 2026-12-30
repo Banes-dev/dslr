@@ -81,13 +81,13 @@ def test_result(csvFile: list):
     print("erreur ", erreur, " accurancy ", accurancy)
 
 def main():
-    parser = argparse.ArgumentParser()
-    parser.add_argument("csv", help="this programme need a csv file")
-    args = parser.parse_args()
+#    parser = argparse.ArgumentParser()
+#    parser.add_argument("csv", help="this programme need a csv file")
+#    args = parser.parse_args()
 
     weight_raw = ft_extract_txt("weight.txt")
     weight = ft_extract_weight(weight_raw)
-    csvFile = ft_load_csv(args.csv)
+#    csvFile = ft_load_csv(args.csv)
     csvFile = ft_load_csv("dataset_test2.csv")
     houses, X, moyenne, ecartType = ft_suite(csvTraitement(csvFile), 1, weight["moyenne"])
     X_standardise = ft_X_standardisation(X, weight["moyenne"], weight["ecartType"])

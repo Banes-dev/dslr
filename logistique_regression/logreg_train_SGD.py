@@ -178,7 +178,29 @@ def predict_maison(X: np.array, O: list, eleve: int) ->np.array:
         z += notes * O[count]
         count += 1
     predict = np.clip(sigmoide(z), epsilon, 1 - epsilon)
-    return np.array(predict)    
+    return np.array(predict)
+
+def predict_maison_boucle(X: np.array, O: list) ->np.array:
+    epsilon = 1e-15
+    prediction = []
+    for eleves in X:
+        z = 0
+        count = 0
+        for notes in eleves:
+            z += notes * O[count]
+            count+= 1
+        predict = np.clip(sigmoide(z), epsilon, 1 - epsilon)
+        prediction.append(predict)
+    return np.array(prediction) 
+
+def predict(X: np.array, poids: dict) ->dict:
+
+    predictions = {"Gryffindor": predict_maison_boucle(X, poids["Gryffindor"])}
+    predictions["Ravenclaw"] = predict_maison_boucle(X, poids["Ravenclaw"])
+    predictions["Slytherin"] = predict_maison_boucle(X, poids["Slytherin"])
+    predictions["Hufflepuff"] = predict_maison_boucle(X, poids["Hufflepuff"])
+
+    return predictions
 
 def ft_calcul_cout(maison: np.array, predictions: float, eleve: int) ->float:
     m = len(maison)

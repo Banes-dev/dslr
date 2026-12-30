@@ -266,12 +266,12 @@ Stochastic Gradient Descent
 on fait les calculs de probabiltes, de poids, de gradient, un eleve a la fois
 """
 def main():
-#    parser = argparse.ArgumentParser()
-#    parser.add_argument("csv", help="this programme need a csv file")
-#    args = parser.parse_args()
+    parser = argparse.ArgumentParser()
+    parser.add_argument("csv", help="this programme need a csv file")
+    args = parser.parse_args()
 
-#    csvFile = ft_load_csv(args.csv)
-    csvFile = ft_load_csv("dataset_train2.csv")
+    csvFile = ft_load_csv(args.csv)
+#    csvFile = ft_load_csv("dataset_train2.csv")
     houses, X, moyenne, ecartType = ft_suite(csvTraitement(csvFile), 0, 0)
     X_standardise = ft_X_standardisation(X, moyenne, ecartType)
     poids = ft_train(houses, X_standardise, moyenne, ecartType)

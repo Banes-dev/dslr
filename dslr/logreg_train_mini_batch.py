@@ -29,7 +29,6 @@ def ft_filtre_nombre(notes: list) ->list:
 
     return result
 
-# extraction des donnee du csv vers un tableau de note et un de maison
 def csvTraitement(csvFile: list) -> tuple[np.ndarray, np.ndarray]:
     tab_string = []
     array_notes_eleve = []
@@ -72,7 +71,6 @@ def ft_MinMaxMoyenne(notes: np.array) -> tuple[np.array, np.array, np.array]:
 
     return my_min, my_max, moyenne
 
-# ajoute la valeur moyenne pour remplacer nan
 def ft_x_addNan_to_noteMoyenne(notes: np.array, moyenne: np.array):
     length = 0
     for i in notes:
@@ -102,7 +100,6 @@ def ft_ecartType(moyenne: np.array, notes: np.array) -> np.array:
     
     return ecartType
 
-# utiliser pluto la standardisation
 def ft_standardise(moyenne: np.array, ecartType: np.array, notes: np.array) -> np.array:
     ligne = 0
     notes_normaliser = notes.copy()
@@ -114,7 +111,6 @@ def ft_standardise(moyenne: np.array, ecartType: np.array, notes: np.array) -> n
         ligne += 1
     return notes_normaliser
 
-# creation de tableaux binaire pour les maisons
 def ft_suite(tab: tuple, binaire: int, moyenne2: np.array):
     Gryffindor_binary = []
     Hufflepuff_binary = []
@@ -169,20 +165,13 @@ def ft_suite(tab: tuple, binaire: int, moyenne2: np.array):
 def ft_X_standardisation(X: np.array, moyenne: np.array, ecartType: np.array) -> np.array:
 
     X_standardise = ft_standardise(moyenne, ecartType, X)
-#   on ajoute une colonne au tableau le biais en 1er colonne
     X_standardise = np.column_stack((np.ones(X_standardise.shape[0]), X_standardise))
-#    print("notes normalise : ", X_standardise)
     return X_standardise
 
 def sigmoide(z: float) -> float:
-    # np.clip borne le tableau pour eviter les valeurs extremes
     z = np.clip(z, -500, 500)
     return 1 / (1 + np.exp(-z))
 
-# transforme les resulats en probabilité / une prediction par eleve
-# calcule une probabilité à partir des notes d'un élève et des poids appris par mon modèle
-# z = XO + b      b = biais  X notes standardise     O poids des matières par maisons
-# puis p = o(z)   o = fonction sigmoide
 def predict_maison(X: np.array, O: list, eleve: int) ->float:
     epsilon = 1e-15
     count = 0
@@ -194,7 +183,6 @@ def predict_maison(X: np.array, O: list, eleve: int) ->float:
     return np.array(predict)    
 
 def ft_calcul_cout(maison: np.array, predictions: float, eleve: int) ->float:
-    ligne = 0
     count = 0
     Y = maison[eleve]
     count += -(Y * np.log(predictions) + (1 - Y) * np.log(1 - predictions))
@@ -242,7 +230,7 @@ def ft_train(houses: dict, X: np.array, moyenne: np.array, ecartType: float, ite
             eleves = 0
             while eleves < m:
                 cout = 0
-                gradients = [0.] * 14
+                gradients = [0.] * len(X[0])
                 length = 0
                 for j in range(32):
                     predictions = predict_maison(X, poids[maison], eleves)
@@ -261,10 +249,6 @@ def ft_train(houses: dict, X: np.array, moyenne: np.array, ecartType: float, ite
     return poids
 
 def ft_write_in_txt(poids: dict, moyenne: np.array, ecartType: np.array):
-#    print("poids ", poids, "\n")
-#    print("moyenne ", moyenne, "\n")
-#    print("ecartType", ecartType, "\n")
-
     try:
         with open("weight.txt", "w", encoding="utf-8") as file:
             for house in poids:
@@ -288,12 +272,12 @@ def ft_write_in_txt(poids: dict, moyenne: np.array, ecartType: np.array):
 
 
 def main():
-#    parser = argparse.ArgumentParser()
-#    parser.add_argument("csv", help="this programme need a csv file")
-#    args = parser.parse_args()
+    parser = argparse.ArgumentParser()
+    parser.add_argument("csv", help="this programme need a csv file")
+    args = parser.parse_args()
 
-#    csvFile = ft_load_csv(args.csv)
-    csvFile = ft_load_csv("dataset_train2.csv")
+    csvFile = ft_load_csv(args.csv)
+#    csvFile = ft_load_csv("dataset_train2.csv")
     houses, X, moyenne, ecartType = ft_suite(csvTraitement(csvFile), 0, 0)
     X_standardise = ft_X_standardisation(X, moyenne, ecartType)
     poids = ft_train(houses, X_standardise, moyenne, ecartType)

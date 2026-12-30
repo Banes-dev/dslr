@@ -146,7 +146,6 @@ def ft_suite(tab: tuple, binaire: int, moyenne2: np.array):
             Hufflepuff_binary.append(0)
             Slytherin_binary.append(0)
             Ravenclaw_binary.append(0)
-#            print("null")
 
     houses = {
         "Gryffindor": np.array(Gryffindor_binary),
@@ -165,21 +164,13 @@ def ft_suite(tab: tuple, binaire: int, moyenne2: np.array):
         ft_x_addNan_to_noteMoyenne(X, moyenne2)
     ecartType = ft_ecartType(MinMaxMoyenne[2], X)
     return houses, X, MinMaxMoyenne[2], ecartType
-"""
-    print("Dimensions de X :", X.shape)
-    print("Dimensions de y :", y.shape)
-    print("Premières notes :")
-    print(X[:5])
-    print("Premières maisons :")
-    print(y[:5])
-    """
+
 
 def ft_X_standardisation(X: np.array, moyenne: np.array, ecartType: np.array) -> np.array:
 
     X_standardise = ft_standardise(moyenne, ecartType, X)
 #   on ajoute une colonne au tableau le biais en 1er colonne
     X_standardise = np.column_stack((np.ones(X_standardise.shape[0]), X_standardise))
-#    print("notes normalise : ", X_standardise)
     return X_standardise
 
 def sigmoide(z: float) -> float:
@@ -276,7 +267,6 @@ def ft_calcul_gradient_for_house(X: np.array, house: dict, predictions: dict) ->
 def ft_update_poids(poids: list, gradients: list, learning_rate: float) -> list:
 
     for i in range(len(poids)):
-#        print("i ", i, " len(poids) ", len(poids), " gradient i ", gradients[i])
         poids[i] -= learning_rate * gradients[i]
 
     return poids
@@ -291,14 +281,6 @@ def ft_train(houses: dict, X: np.array, moyenne: np.array, ecartType: float, ite
     poids["Slytherin"] = poid.copy()
     poids["Hufflepuff"] = poid.copy()
 
-#    predictions = predict(X, poids)
-#    print("predictions", predictions)
-#    print("houses ", houses)
-#    couts = fonction_de_cout(houses, predictions)
-#    print("fonction de cout ", couts)
-#    print(ft_calcul_gradient_for_house(X, houses, predictions))
-
-    # entrainement pour chaques maisons
     for maison in houses:
 
         print("entrainement : ", maison)
@@ -315,9 +297,6 @@ def ft_train(houses: dict, X: np.array, moyenne: np.array, ecartType: float, ite
     return poids
 
 def ft_write_in_txt(poids: dict, moyenne: np.array, ecartType: np.array):
-#    print("poids ", poids, "\n")
-#    print("moyenne ", moyenne, "\n")
-#    print("ecartType", ecartType, "\n")
 
     try:
         with open("weight.txt", "w", encoding="utf-8") as file:
@@ -342,12 +321,12 @@ def ft_write_in_txt(poids: dict, moyenne: np.array, ecartType: np.array):
 
 
 def main():
-#    parser = argparse.ArgumentParser()
-#    parser.add_argument("csv", help="this programme need a csv file")
-#    args = parser.parse_args()
+    parser = argparse.ArgumentParser()
+    parser.add_argument("csv", help="this programme need a csv file")
+    args = parser.parse_args()
 
-#    csvFile = ft_load_csv(args.csv)
-    csvFile = ft_load_csv("dataset_train2.csv")
+    csvFile = ft_load_csv(args.csv)
+#    csvFile = ft_load_csv("dataset_train2.csv")
     houses, X, moyenne, ecartType = ft_suite(csvTraitement(csvFile), 0, 0)
     X_standardise = ft_X_standardisation(X, moyenne, ecartType)
     poids = ft_train(houses, X_standardise, moyenne, ecartType)

@@ -180,16 +180,13 @@ def predict_maison(X: np.array, O: list, eleve: int) ->np.array:
     predict = np.clip(sigmoide(z), epsilon, 1 - epsilon)
     return np.array(predict)    
 
-def ft_calcul_cout(maison: np.array, predictions: float) ->float:
+def ft_calcul_cout(maison: np.array, predictions: float, eleve: int) ->float:
     m = len(maison)
-    count = 0
-
-    for Y in maison:
-        count += -(Y * np.log(predictions) + (1 - Y) * np.log(1 - predictions)) / m 
+    Y = maison[eleve]
+    count = -(Y * np.log(predictions) + (1 - Y) * np.log(1 - predictions)) / m 
     return count
 
 def ft_calcul_gradients(X: np.array, y: np.array, predictions: float, eleve: int) -> list:
-    m = eleve + 1
     gradient = []
 
 # pour les 14 poids
@@ -199,7 +196,6 @@ def ft_calcul_gradients(X: np.array, y: np.array, predictions: float, eleve: int
         erreur = predictions - y[eleve]
         gradient_temp += erreur * X[eleve][count]
 
-        gradient_temp /= m
         gradient.append(gradient_temp)
 
     return gradient
@@ -235,7 +231,7 @@ def ft_train(houses: dict, X: np.array, moyenne: np.array, ecartType: float, ite
         for i in range(iterations):
             for eleves in range(m):
                 predictions = predict_maison(X, poids[maison], eleves)
-                cout = ft_calcul_cout(houses[maison], predictions)
+                cout = ft_calcul_cout(houses[maison], predictions, eleves)
                 gradients = ft_calcul_gradients(X, houses[maison], predictions, eleves)
                 poids[maison] = ft_update_poids(poids[maison], gradients, learning_rate)
             if i % 1 == 0:

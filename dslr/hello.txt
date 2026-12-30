@@ -1,0 +1,229 @@
+Bien sûr ! Ces deux bonus sont intéressants parce qu'ils te permettent de comprendre différentes façons d'entraîner un modèle de régression logistique.
+
+Tu as déjà implémenté le **Batch Gradient Descent** si ta fonction calcule le gradient sur l'ensemble des élèves avant de modifier les poids.
+
+Nous allons voir les trois méthodes et surtout comprendre ce qui change dans le code.
+
+# **1. Petit rappel : à quoi sert la descente de gradient ?**
+
+Dans ton projet DSLR, ton modèle possède des poids (theta) qui lui permettent de calculer la probabilité qu'un élève appartienne à une maison.
+
+Au départ, ces poids sont initialisés, généralement à zéro.
+
+Le problème est que les premières prédictions ne sont pas bonnes. Il faut donc modifier progressivement les poids pour réduire l'erreur.
+
+C'est le rôle de la descente de gradient.
+
+Imagine que tu cherches le point le plus bas d'une vallée :
+
+[File:Gradient Descent Visualization.png - Cornell University Computational Optimization Open Textbook - Optimization Wiki](https://images.openai.com/static-rsc-4/XeyWAPRMY3rCZUCrv7wnqoama3GBhFI-jQDoJpCCXWwReF6-CBDhhM_dnAxRB-Up-VgWUSrtbEaWHvwKd3S_RWPK7Ko0sePs2w6AaKEjf72BZal3tHGwrEaIcpFDwwOeuHKV7FzuiZv2Fz1x-mOfHmERhnDQ1wdX55-9atiEyyg?purpose=inline)
+
+[optimization.cbe.cornell.edu](https://optimization.cbe.cornell.edu/index.php?title=File:Gradient_Descent_Visualization.png\&utm_source=chatgpt.com)
+
+- Tu calcules dans quelle direction aller.
+- Tu modifies tes poids.
+- Tu recommences jusqu'à obtenir une erreur suffisamment faible.
+
+La différence entre Batch, SGD et Mini-batch concerne principalement **le nombre d'élèves utilisés pour calculer le gradient à chaque mise à jour des poids**.
+
+# **2. Batch Gradient Descent (celui que tu as probablement déjà fait)**
+
+Batch Gradient Descent signifie que tu utilises tous les élèves pour calculer une seule mise à jour des poids.
+
+Imaginons que tu possèdes 1 600 élèves.
+
+À chaque itération :
+
+1. Tu calcules les probabilités des 1 600 élèves.
+2. Tu calcules les erreurs.
+3. Tu calcules le gradient moyen.
+4. Tu modifies les poids une seule fois.
+
+**Fonctionnement du Batch GD**
+
+**Calcul du gradient sur les 1 600 élèves**
+
+**1 mise à jour des poids**
+
+La formule du gradient est :
+
+\\[ \nabla J(\theta)=\frac{1}{m}X^T(h\_\theta(X)-y) \\]
+
+Et la mise à jour :
+
+\\[ \theta = \theta-\alpha\nabla J(\theta) \\]
+
+- \\(m\\) : nombre d'élèves.
+- \\(\alpha\\) : learning rate (taux d'apprentissage).
+- \\(X\\) : tableau des notes.
+- \\(y\\) : vraies maisons en binaire.
+- \\(h\_\theta(X)\\) : prédictions.
+
+**Avantage :** le gradient est relativement stable et les mises à jour sont régulières.
+
+**Inconvénient :** chaque mise à jour demande de parcourir tous les élèves. Sur un très gros dataset, cela peut être coûteux.
+
+# **3. Stochastic Gradient Descent (SGD)**
+
+Stochastic Gradient Descent, souvent appelé SGD, fonctionne différemment.
+
+Au lieu d'utiliser les 1 600 élèves pour calculer le gradient, tu utilises **un seul élève à la fois**.
+
+Imaginons toujours tes 1 600 élèves.
+
+À chaque époque :
+
+1. Tu prends un élève.
+2. Tu calcules sa probabilité.
+3. Tu calcules son erreur.
+4. Tu calcules son gradient.
+5. Tu modifies immédiatement les poids.
+6. Tu passes à l'élève suivant.
+
+**Fonctionnement du SGD**
+
+**1 élève → calcul du gradient**
+
+**Mise à jour des poids**
+
+On répète cette opération pour chaque élève.
+
+La formule devient :
+
+\\[ \theta = \theta-\alpha(h\_\theta(x_i)-y_i)x_i \\]
+
+Tu remarqueras que l'on ne divise plus par le nombre total d'élèves : on calcule le gradient pour un seul élève.
+
+### **Exemple de code**
+
+Voici une première version simplifiée :
+
+```python
+def ft_sgd(X, y, theta, learning_rate, epochs):
+    m = len(y)
+
+    for epoch in range(epochs):
+        for i in range(m):
+            prediction = ft_sigmoid(X[i] @ theta)
+            error = prediction - y[i]
+
+            gradient = X[i] * error
+
+            theta -= learning_rate * gradient
+
+    return theta
+```
+
+Une amélioration importante consiste à mélanger les élèves à chaque époque, pour éviter de toujours apprendre dans le même ordre.
+
+```python
+indices = np.random.permutation(m)
+
+for i in indices:
+    # calcul de la prédiction
+    # calcul du gradient
+    # mise à jour des poids
+```
+
+**Avantage :** les poids sont mis à jour très fréquemment.
+
+**Inconvénient :** les mises à jour sont plus irrégulières et le modèle peut osciller autour du minimum.
+
+# **4. Mini-batch Gradient Descent**
+
+Mini-batch Gradient Descent est un compromis entre les deux méthodes précédentes.
+
+Au lieu de prendre :
+
+- Tous les élèves (Batch).
+- Un seul élève (SGD).
+
+Tu prends un petit groupe d'élèves.
+
+Par exemple, tu choisis un groupe de 32 élèves.
+
+Avec 1 600 élèves, tu obtiens :
+
+\\[ \frac{1600}{32}=50\text{ groupes} \\]
+
+À chaque époque, tu effectues donc 50 mises à jour des poids.
+
+**Fonctionnement du Mini-batch**
+
+**32 élèves → calcul du gradient moyen**
+
+**1 mise à jour des poids**
+
+Puis on passe au groupe suivant.
+
+La formule est la même que pour Batch, mais avec \\(b\\), le nombre d'élèves du groupe :
+
+\\[ \nabla J(\theta)=\frac{1}{b}X\_{batch}^T(h\_\theta(X\_{batch})-y\_{batch}) \\]
+
+### **Exemple de code**
+
+```python
+def ft_mini_batch(X, y, theta, learning_rate, epochs, batch_size):
+    m = len(y)
+
+    for epoch in range(epochs):
+        indices = np.random.permutation(m)
+
+        for start in range(0, m, batch_size):
+            batch_indices = indices[start:start + batch_size]
+
+            X_batch = X[batch_indices]
+            y_batch = y[batch_indices]
+
+            predictions = ft_sigmoid(X_batch @ theta)
+            errors = predictions - y_batch
+
+            gradient = (X_batch.T @ errors) / len(y_batch)
+
+            theta -= learning_rate * gradient
+
+    return theta
+```
+
+Ici, `batch_size=32` signifie que chaque mise à jour utilise 32 élèves, sauf éventuellement le dernier groupe qui peut en contenir moins.
+
+# **5. Comparaison des trois méthodes**
+
+| Caractéristique         | Batch  | SGD    | Mini-batch    |
+| ----------------------- | ------ | ------ | ------------- |
+| Élèves par mise à jour  | 1600   | 1      | 32            |
+| Mises à jour par époque | 1      | 1600   | 50            |
+| Stabilité du gradient   | Élevée | Faible | Intermédiaire |
+| Coût d'une mise à jour  | Élevé  | Faible | Modéré        |
+
+# **6. Comment les intégrer dans ton DSLR ?**
+
+Je te conseille de conserver tes trois fonctions séparément :
+
+```python
+ft_batch_gd(...)
+ft_sgd(...)
+ft_mini_batch(...)
+```
+
+Elles doivent toutes retourner les poids `theta`.
+
+Tu pourras ensuite entraîner tes quatre maisons avec chacune des méthodes et comparer les résultats.
+
+Un point important : pour comparer correctement les méthodes, conserve les mêmes données d'entraînement et de validation, le même prétraitement et les mêmes maisons. Tu peux ensuite ajuster le learning rate et le nombre d'époques pour chaque méthode.
+
+## **Petit exercice pour vérifier que tu as compris**
+
+**Tu as 1 600 élèves et tu utilises un Mini-batch de 32 élèves. Combien de fois les poids seront-ils mis à jour pendant une époque complète ?**
+
+1 fois
+
+32 fois
+
+50 fois
+
+1 600 fois
+
+Vérifier
+
+**Mon conseil pour ton projet :** commence par coder le SGD toi-même, sans reprendre directement la fonction complète ci-dessus. Tu as déjà le Batch GD, donc tu connais une bonne partie des opérations. Le changement essentiel est de déplacer le calcul du gradient et la mise à jour des poids à l'intérieur de la boucle sur les élèves.
